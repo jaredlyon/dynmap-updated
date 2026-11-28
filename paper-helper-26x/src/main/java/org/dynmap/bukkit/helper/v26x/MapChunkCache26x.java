@@ -1,6 +1,7 @@
 package org.dynmap.bukkit.helper.v26x;
 
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.server.level.ChunkMap;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSpecialEffects;
@@ -63,10 +64,16 @@ public class MapChunkCache26x extends GenericMapChunkCache {
 		return nbt != null ? parseChunkFromNBT(new NBT.NBTCompound(nbt)) : null;
 	}
 
+	// chunkMap.read() returns raw on-disk NBT; chunks last saved by an old version (e.g. pre-1.13) must go through
+	// the DataFixer first or they parse as empty and render as void.
+	private CompletableFuture<Optional<CompoundTag>> readUpgraded(ChunkPos pos) {
+		ChunkMap chunkMap = ((CraftWorld) w).getHandle().getChunkSource().chunkMap;
+		return chunkMap.read(pos).thenApply(nbt -> nbt.map(chunkMap::upgradeChunkTag));
+	}
+
 	@Override
 	protected Supplier<GenericChunk> loadChunkAsync(DynmapChunk chunk) {
-		CraftWorld cw = (CraftWorld) w;
-		CompletableFuture<Optional<CompoundTag>> genericChunk = cw.getHandle().getChunkSource().chunkMap.read(new ChunkPos(chunk.x, chunk.z));
+		CompletableFuture<Optional<CompoundTag>> genericChunk = readUpgraded(new ChunkPos(chunk.x, chunk.z));
 		return () -> {
 			try {
 				return genericChunk.join().map(NBT.NBTCompound::new).map(this::parseChunkFromNBT).orElse(null);
@@ -78,16 +85,10 @@ public class MapChunkCache26x extends GenericMapChunkCache {
 
 	@Override
 	protected GenericChunk loadChunk(DynmapChunk chunk) {
-		CraftWorld cw = (CraftWorld) w;
 		CompoundTag nbt = null;
-		ChunkPos cc = new ChunkPos(chunk.x, chunk.z);
 		GenericChunk gc = null;
 		try {
-			nbt = cw.getHandle()
-					.getChunkSource()
-					.chunkMap
-					.read(cc)
-					.join().get();
+			nbt = readUpgraded(new ChunkPos(chunk.x, chunk.z)).join().get();
 		} catch (CancellationException | CompletionException cx) {
 		} catch (NoSuchElementException snex) {
 		}

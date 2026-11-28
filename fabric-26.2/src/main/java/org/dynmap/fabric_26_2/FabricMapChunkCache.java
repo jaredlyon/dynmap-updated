@@ -81,7 +81,9 @@ public class FabricMapChunkCache extends GenericMapChunkCache {
 
             ChunkPos coord = new ChunkPos(x, z);
             // Async chunk reading is synchronized here. Perhaps we can do async and improve performance?
-            return acl.read(coord).join().orElse(null);
+            // read() returns raw on-disk NBT; chunks last saved by an old version (e.g. pre-1.13) must go through
+            // the DataFixer first or they parse as empty and render as void.
+            return acl.read(coord).join().map(acl::upgradeChunkTag).orElse(null);
         } catch (Exception exc) {
             Log.severe(String.format("Error reading chunk: %s,%d,%d", dw.getName(), x, z), exc);
             return null;
