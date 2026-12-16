@@ -34,10 +34,11 @@ allprojects  {
 }
 
 class Globals {
-  String buildNumber =  System.getenv().BUILD_NUMBER ?: "Dev"
+  String buildNumber
 }
 ext {
-  globals = new Globals()
+  // Release jars embed their commit ("jl.<sha>"); DynmapCore's UpdateChecker compares it with the release tag's commit.
+  globals = new Globals(buildNumber: System.getenv().BUILD_NUMBER ?: "jl." + providers.exec { commandLine 'git', 'rev-parse', '--short=8', 'HEAD' }.standardOutput.asText.get().trim())
 }
 
 subprojects {
