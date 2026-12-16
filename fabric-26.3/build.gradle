@@ -50,6 +50,7 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 processResources {
+    inputs.property "buildnumber", rootProject.ext.globals.buildNumber  // expand() inside filesMatching is not tracked
     filesMatching('fabric.mod.json') {
         expand "version": "${project.version}-${rootProject.ext.globals.buildNumber}"
     }
