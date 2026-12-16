@@ -1,3 +1,21 @@
+# dynmap-updated: Dynmap builds for Minecraft 26.x
+
+This is an unofficial fork of [Dynmap](https://github.com/webbukkit/dynmap) that publishes tested builds for current Minecraft versions. It is not affiliated with or endorsed by the Dynmap authors. Dynmap is a registered trademark of Michael Primm, and the code is licensed under Apache-2.0.
+
+| Minecraft | Paper / Purpur | Fabric |
+|---|---|---|
+| 26.4 | [v3.9-paper-26.4](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-paper-26.4) | [v3.9-fabric-26.4](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-fabric-26.4) |
+| 26.3 | [v3.9-paper-26.3](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-paper-26.3) | [v3.9-fabric-26.3](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-fabric-26.3) |
+| 26.2 | [v3.9-paper-26.2](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-paper-26.2) | [v3.9-fabric-26.2](https://github.com/jaredlyon/dynmap-updated/releases/tag/v3.9-fabric-26.2) |
+
+Every jar needs Java 25 and is tested on a fresh server for its platform and version before release. The Paper jar is also tested on Purpur. Each release page has the SHA-256 and the list of what was verified.
+
+**Update check:** once at startup and every 24 hours, Dynmap asks `api.github.com` whether a newer build exists for your platform and Minecraft version. If one does, it says so in the server log and to ops when they join. Nothing is downloaded. Set `update-check: false` in `configuration.txt` to turn it off.
+
+Branches: `v3.0` builds Paper 26.4 and all Fabric jars; `paper-26.3` and `paper-26.2` build the Paper jars for those versions. The upstream README follows.
+
+---
+
 # Dynmap®  - dynamic web maps for Minecraft servers
 
 # Jump around the README
