@@ -51,7 +51,7 @@ tasks.withType(JavaCompile).configureEach {
 
 processResources {
     filesMatching('fabric.mod.json') {
-        expand "version": project.version
+        expand "version": "${project.version}-${rootProject.ext.globals.buildNumber}"
     }
 }
 

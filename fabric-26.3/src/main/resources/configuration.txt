@@ -494,5 +494,9 @@ verbose: false
 # Debug: dump blocks missing render data
 dump-missing-blocks: false
 
+# Once at startup and every 24 hours, ask api.github.com whether a newer dynmap-updated build exists for this
+# platform and Minecraft version, and tell the log and joining ops. Nothing is downloaded. Set to false to disable.
+update-check: true
+
 # Log4J defense: string substituted for attempts to use macros in web chat
 hackAttemptBlurb: "(IaM5uchA1337Haxr-Ban Me!)"
