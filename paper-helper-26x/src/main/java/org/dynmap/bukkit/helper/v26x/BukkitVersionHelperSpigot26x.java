@@ -151,7 +151,7 @@ public class BukkitVersionHelperSpigot26x extends BukkitVersionHelper {
 			}
 			int lightAtten = bd.getLightDampening();
 			bld.setBaseState(lastbs).setStateIndex(idx).setBlockName(bname).setStateName(sb).setAttenuatesLight(lightAtten);
-			if (bd.getSoundType() != null) { bld.setMaterial(bd.getSoundType().toString()); }
+			bd.getSounds().ifPresent(s -> bld.setMaterial(s.toString())); // 26.4 replaced getSoundType() with sound-set keys
 			if (bd.isSolid()) { bld.setSolid(); }
 			if (bd.isAir()) { bld.setAir(); }
 			if (bd.is(BlockTags.LOGS)) { bld.setLog(); }

@@ -34,5 +34,5 @@ dependencies {
     implementation project(':bukkit-helper')
     implementation project(':dynmap-api')
     implementation project(path: ':DynmapCore', configuration: 'shadow')
-    paperweight.paperDevBundle("26.3.build.169-beta")
+    paperweight.paperDevBundle("26.4.build.70-alpha")
 }
