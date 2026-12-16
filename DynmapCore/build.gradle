@@ -44,6 +44,7 @@ test {
 }
 
 processResources {
+    inputs.property "buildnumber", rootProject.ext.globals.buildNumber  // expand() inside filesMatching is not tracked
     // replace stuff in mcmod.info, nothing else
     filesMatching([
         'core.yml',
