@@ -1,0 +1,35 @@
+# Compile check only. Release jars are built and tested on real servers, then uploaded by hand.
+name: Build
+
+on:
+  push:
+    branches: [v3.0, paper-26.2, paper-26.3]
+  pull_request:
+    branches: [v3.0, paper-26.2, paper-26.3]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '25'
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # v3.0 builds Paper plus every Fabric module; the paper-26.x branches only build their Paper jar.
+      - name: Build
+        env:
+          BRANCH: ${{ github.base_ref || github.ref_name }}
+        run: |
+          if [ "$BRANCH" = v3.0 ]; then
+            tasks=":spigot:build $(sed -n "s/^include ':\(fabric-26\.[0-9]*\)'$/:\1:build/p" settings.gradle)"
+          else
+            tasks=":spigot:build"
+          fi
+          ./gradlew $tasks -x test --console=plain
