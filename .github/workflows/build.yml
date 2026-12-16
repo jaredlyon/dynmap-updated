@@ -6,6 +6,7 @@ on:
     branches: [v3.0, paper-26.2, paper-26.3]
   pull_request:
     branches: [v3.0, paper-26.2, paper-26.3]
+  workflow_dispatch:
 
 permissions:
   contents: read
