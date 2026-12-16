@@ -166,6 +166,7 @@ public class DynmapCore implements DynmapCommonAPI {
     private File exportDirectory;
     private File importDirectory;
     private String plugin_ver;
+    private UpdateChecker updateChecker;
     private MapStorage defaultStorage;
     
     // Read web path
@@ -711,6 +712,9 @@ public class DynmapCore implements DynmapCommonAPI {
         
         /* Print version info */
         Log.info("version " + plugin_ver + " is enabled - core version " + version );
+        if (configuration.getBoolean("update-check", true)) {
+            updateChecker = UpdateChecker.start(version, platform, platformVersion);
+        }
         Log.info("For support, visit our Discord at https://discord.gg/s3rd5qn");
         Log.info("For news, visit https://reddit.com/r/Dynmap or follow https://universeodon.com/@dynmap");
         Log.info("To report or track bugs, visit https://github.com/webbukkit/dynmap/issues");
@@ -854,6 +858,7 @@ public class DynmapCore implements DynmapCommonAPI {
 
     private void playerJoined(DynmapPlayer p) {
         playerList.updateOnlinePlayers(null);
+        if (updateChecker != null) updateChecker.notifyIfOp(p);
         if((fullrenderplayerlimit > 0) || (updateplayerlimit > 0)) {
             int pcnt = getServer().getOnlinePlayers().length;
             
@@ -1092,6 +1097,10 @@ public class DynmapCore implements DynmapCommonAPI {
     }
 
     public void disableCore() {
+        if (updateChecker != null) {
+            updateChecker.stop();
+            updateChecker = null;
+        }
         if(persist_ids_by_ip)
             saveIDsByIP();
         
