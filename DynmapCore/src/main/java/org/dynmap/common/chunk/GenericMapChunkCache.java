@@ -1197,7 +1197,9 @@ public abstract class GenericMapChunkCache extends MapChunkCache {
 	
 	public GenericChunk parseChunkFromNBT(GenericNBTCompound orignbt) {
 		GenericNBTCompound nbt = orignbt;
-		if ((nbt != null) && nbt.contains("Level", GenericNBTCompound.TAG_COMPOUND)) {
+		// Upgraded worlds can keep a stale "Level" next to real root-level sections; the root data wins then
+		if ((nbt != null) && nbt.contains("Level", GenericNBTCompound.TAG_COMPOUND)
+				&& !(nbt.contains("sections", GenericNBTCompound.TAG_LIST) && nbt.getList("sections", GenericNBTCompound.TAG_COMPOUND).size() > 0)) {
 			nbt = nbt.getCompound("Level");
 		}
 		if (nbt == null) return null;
@@ -1402,9 +1404,11 @@ public abstract class GenericMapChunkCache extends MapChunkCache {
             	sbld.skyLight(sec.getByteArray("SkyLight"));
             	hasLight = true;
             }
-			// If section biome palette
-			if (sec.contains("biomes")) {
-                GenericNBTCompound nbtbiomes = sec.getCompound("biomes");
+			// If section biome palette. Chunks upgraded to 26.4 keep their old 4x4x4 biomes in "noise_biomes" until the game loads them
+			String biomeKey = sec.contains("biomes") ? "biomes"
+					: (sec.contains("noise_biomes", GenericNBTCompound.TAG_COMPOUND) && sec.getCompound("noise_biomes").getList("palette", 8).size() > 0) ? "noise_biomes" : null;
+			if (biomeKey != null) {
+                GenericNBTCompound nbtbiomes = sec.getCompound(biomeKey);
                 long[] bdataPacked = nbtbiomes.getLongArray("data");
                 GenericNBTList bpalette = nbtbiomes.getList("palette", 8);
                 GenericBitStorage bdata = null;
